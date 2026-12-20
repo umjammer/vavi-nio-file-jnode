@@ -16,3 +16,4 @@ classlib.pack.gz
 /.metadata
 tmp/
 local.properties
+/SESSION.md
