@@ -53,6 +53,11 @@ logger.log(Level.DEBUG, "OFFSET: diff: %08x + add: %08x -> this: %08x".formatted
         registerAPI(FSBlockDeviceAPI.class, this);
     }
 
+    /** the disk this device wraps */
+    public VirtualDisk getVirtualDisk() {
+        return virtualDisk;
+    }
+
     @Override
     public long getLength() throws IOException {
         return virtualDisk.getLength();

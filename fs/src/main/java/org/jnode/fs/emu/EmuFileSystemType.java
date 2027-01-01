@@ -8,6 +8,7 @@ package org.jnode.fs.emu;
 
 import org.jnode.driver.Device;
 import org.jnode.driver.block.FSBlockDeviceAPI;
+import org.jnode.driver.block.VirtualDiskDevice;
 import org.jnode.fs.BlockDeviceFileSystemType;
 import org.jnode.fs.FileSystemException;
 import org.jnode.fs.FileSystemType;
@@ -23,9 +24,6 @@ import vavi.emu.disk.LogicalDisk;
  */
 public class EmuFileSystemType implements BlockDeviceFileSystemType<EmuFileSystem>, FileSystemType<EmuFileSystem> {
 
-    /** TODO using thread local */
-    public static ThreadLocal<LogicalDisk> logicalDisk = new InheritableThreadLocal<>();
-
     @Override
     public String getName() {
         return "EMU";
@@ -38,12 +36,21 @@ public class EmuFileSystemType implements BlockDeviceFileSystemType<EmuFileSyste
 
     @Override
     public EmuFileSystem create(Device device, boolean readOnly) throws FileSystemException {
-        return new EmuFileSystem(device, logicalDisk.get(), readOnly);
+        LogicalDisk logicalDisk = getLogicalDisk(device);
+        if (logicalDisk == null) {
+            throw new FileSystemException("no emu file system is found");
+        }
+        return new EmuFileSystem(device, logicalDisk, readOnly);
     }
 
     @Override
     public boolean supports(PartitionTableEntry pte, byte[] firstSector, FSBlockDeviceAPI devApi) {
-        LogicalDisk logicalDisk = EmuFileSystemType.logicalDisk.get();
-        return logicalDisk != null;
+        return getLogicalDisk(devApi) != null;
+    }
+
+    /** @return null when the device is not a disk vavi-nio-file-emu knows the file system on */
+    private static LogicalDisk getLogicalDisk(Object device) {
+        return device instanceof VirtualDiskDevice vdd && vdd.getVirtualDisk() instanceof EmuSectorDisk disk ?
+                disk.getLogicalDisk() : null;
     }
 }

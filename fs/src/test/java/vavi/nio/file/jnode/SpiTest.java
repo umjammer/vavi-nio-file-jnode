@@ -144,7 +144,6 @@ Debug.print(bpb);
         return bpb.oemLabel.contains("NEC");
     }
 
-    // TODO not (header +) solid image
     @Test
     @EnabledIfSystemProperty(named = "vavi.test", matches = "ide")
     void test5() throws Exception {
