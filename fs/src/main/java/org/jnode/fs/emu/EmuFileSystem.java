@@ -6,8 +6,10 @@
 
 package org.jnode.fs.emu;
 
+import java.io.EOFException;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.util.Iterator;
 
@@ -180,9 +182,22 @@ public class EmuFileSystem implements FileSystem<FSEntry> {
 
         FileEntry fileEntry;
 
+        /** whole file, loaded at the first read because {@link LogicalDisk} has no random access */
+        private byte[] contents;
+
         EmuFile(EmuFileSystem fileSystem, Device device, FileEntry fileEntry) {
             super(fileSystem, device, fileEntry);
             this.fileEntry = fileEntry;
+        }
+
+        private byte[] load() throws IOException {
+            try (InputStream is = fileSystem.logicalDisk.getInputStream(fileEntry)) {
+                if (is == null) {
+                    throw new IOException("reading a file is not supported by "
+                            + fileSystem.logicalDisk.getClass().getSimpleName());
+                }
+                return is.readAllBytes();
+            }
         }
 
         @Override
@@ -201,7 +216,14 @@ public class EmuFileSystem implements FileSystem<FSEntry> {
 
         @Override
         public void read(long fileOffset, ByteBuffer dest) throws IOException {
-            // TODO
+            if (contents == null) {
+                contents = load();
+            }
+            if (fileOffset < 0 || fileOffset + dest.remaining() > contents.length) {
+                throw new EOFException("%s: offset: %d, length: %d, available: %d"
+                        .formatted(getName(), fileOffset, dest.remaining(), contents.length));
+            }
+            dest.put(contents, (int) fileOffset, dest.remaining());
         }
 
         @Override
