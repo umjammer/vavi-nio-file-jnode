@@ -80,9 +80,7 @@ time stamps are so old lol.
 
 ## TODO
 
- * `BlockDeviceAPI` can only support \[header] + solid image
-   * api separation from device is in high esteem
-   * however we need accessing disk data by logical sector No. but offset like `BiosDeviceAPI` for emu disks ~~like d88~~ ... resolved by ad-hoc way
+ * ~~`BlockDeviceAPI` can only support \[header] + solid image~~ ... see `SectorDisk`
 
 ---
 
