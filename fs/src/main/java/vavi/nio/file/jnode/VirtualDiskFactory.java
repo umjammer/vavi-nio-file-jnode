@@ -34,6 +34,16 @@ public class VirtualDiskFactory {
 
     private static final Logger logger = getLogger(VirtualDiskFactory.class.getName());
 
+    /** file name encoding of "vavi-nio-file-emu" (read once at its class loading) */
+    private static final String EMU_ENCODING_KEY = "vavix.io.fat.FileEntry.encoding";
+
+    static {
+        // file names on emu disks are japanese same as org.jnode.fs.pc98.PC98FileSystemType
+        if (System.getProperty(EMU_ENCODING_KEY) == null) {
+            System.setProperty(EMU_ENCODING_KEY, System.getProperty("org.jnode.file.encoding", "MS932"));
+        }
+    }
+
     private VirtualDiskFactory() {}
 
     /** */

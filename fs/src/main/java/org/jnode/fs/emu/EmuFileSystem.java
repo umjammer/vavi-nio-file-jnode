@@ -197,6 +197,8 @@ public class EmuFileSystem implements FileSystem<FSEntry> {
                             + fileSystem.logicalDisk.getClass().getSimpleName());
                 }
                 return is.readAllBytes();
+            } catch (RuntimeException e) { // broken chain, missing sector etc.
+                throw new IOException("cannot read: " + getName(), e);
             }
         }
 
